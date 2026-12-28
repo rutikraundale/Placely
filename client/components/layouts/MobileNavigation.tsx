@@ -8,6 +8,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { useDesktopViewport } from "@/hooks/useDesktopViewport";
 
 function isCurrentRoute(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -78,6 +79,8 @@ export function NavigationLinks({
   pathname,
   onNavigate,
 }: NavigationLinksProps) {
+  const isDesktopViewport = useDesktopViewport();
+
   return (
     <nav className="flex flex-1 flex-col gap-6 overflow-y-auto p-3">
       {navigationGroups.map((group) => (
@@ -90,6 +93,31 @@ export function NavigationLinks({
           {group.items.map((item) => {
               const Icon = item.icon;
               const isCurrent = isCurrentRoute(pathname, item.href);
+              const isWorkspaceLink = item.href === "/dsa/practice" || item.href === "/ide";
+              const isDisabled = isWorkspaceLink && isDesktopViewport !== true;
+              const linkContent = (
+                <>
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </>
+              );
+
+              if (isDisabled) {
+                return (
+                  <button
+                    key={item.href}
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className={cn(
+                      "flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-buttons px-3 py-2.5 text-left text-sm font-medium opacity-50",
+                      "text-muted-gray",
+                    )}
+                  >
+                    {linkContent}
+                  </button>
+                );
+              }
 
               return (
                 <Link
@@ -98,15 +126,13 @@ export function NavigationLinks({
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
                     "flex min-h-11 items-center gap-3 rounded-buttons px-3 py-2.5 text-sm font-medium transition-colors",
-                    item.href === "/ide" && "hidden lg:flex",
                     isCurrent
                       ? "bg-white text-black shadow-subtle"
                       : "text-medium-gray hover:bg-graphite/50 hover:text-bright-gray",
                   )}
                   onClick={onNavigate}
                 >
-                  <Icon aria-hidden="true" className="size-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  {linkContent}
                 </Link>
               );
             })}

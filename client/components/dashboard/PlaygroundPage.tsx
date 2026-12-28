@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { lazy, Suspense, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { OnChange, OnMount } from "@monaco-editor/react";
 import { Code2, LoaderCircle, Play, RotateCcw } from "lucide-react";
 import {
@@ -38,36 +38,11 @@ const statusLabels: Record<"idle" | "connecting" | "running" | "success" | "runt
 };
 
 export function PlaygroundPage() {
-  const [isLaptopOrLarger, setIsLaptopOrLarger] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 64rem)");
-    const updateViewport = () => setIsLaptopOrLarger(mediaQuery.matches);
-
-    updateViewport();
-    mediaQuery.addEventListener("change", updateViewport);
-    return () => mediaQuery.removeEventListener("change", updateViewport);
-  }, []);
-
-  if (!isLaptopOrLarger) {
-    return (
-      <section className="mx-auto flex min-h-[calc(100vh-12rem)] max-w-xl items-center justify-center">
-        <section className="w-full rounded-cards border border-graphite bg-surface p-6 text-center shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]">
-          <Code2 aria-hidden="true" className="mx-auto size-6 text-lavender" />
-          <h1 className="mt-4 text-heading-sm font-semibold text-bright-gray">Playground IDE</h1>
-          <p className="mt-3 text-sm leading-6 text-medium-gray">
-            This section requires a laptop or larger screen. Please open Placely on a laptop or desktop to use the Playground.
-          </p>
-        </section>
-      </section>
-    );
-  }
-
   return <PlaygroundIDE />;
 }
 
 function PlaygroundIDE() {
-  const [language, setLanguage] = useState<EditorLanguage>("JavaScript");
+  const [language, setLanguage] = useState<EditorLanguage>("C++");
   const [codeByLanguage, setCodeByLanguage] = useState<Record<EditorLanguage, string>>(playgroundBoilerplate);
   const [input, setInput] = useState("");
   const [leftPaneWidth, setLeftPaneWidth] = useState(58);
@@ -148,8 +123,8 @@ function PlaygroundIDE() {
         : "text-error-red";
 
   return (
-    <main className="overflow-hidden rounded-cards border border-graphite bg-abyss">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-graphite px-4 py-3">
+    <main className="flex h-full min-h-0 flex-col overflow-hidden rounded-cards border border-graphite bg-abyss">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-graphite px-4 py-3">
         <div className="flex items-center gap-2 text-sm text-medium-gray">
           <Code2 className="size-4 text-lavender" />
           <span className="font-medium text-bright-gray">IDE / Playground</span>
@@ -177,7 +152,7 @@ function PlaygroundIDE() {
       </header>
 
       <div
-        className="flex min-h-[68vh] flex-col lg:flex-row"
+        className="flex min-h-0 flex-1 flex-col lg:flex-row"
         onPointerMove={handleHorizontalPointerMove}
         onPointerUp={() => {
           horizontalDragRef.current = false;
@@ -186,8 +161,8 @@ function PlaygroundIDE() {
           horizontalDragRef.current = false;
         }}
       >
-        <div className="min-h-[44vh] min-w-0 bg-abyss lg:min-h-0" style={{ flexBasis: `${leftPaneWidth}%` }}>
-          <Suspense fallback={<div className="flex h-full min-h-[420px] items-center justify-center bg-abyss font-mono text-sm text-muted-gray">Loading editor...</div>}>
+        <div className="min-h-0 min-w-0 bg-abyss lg:flex-none" style={{ flexBasis: `${leftPaneWidth}%` }}>
+          <Suspense fallback={<div className="flex h-full min-h-0 items-center justify-center bg-abyss font-mono text-sm text-muted-gray">Loading editor...</div>}>
             <MonacoEditor
               height="100%"
               language={monacoLanguageByEditorLanguage[language]}
@@ -213,7 +188,7 @@ function PlaygroundIDE() {
         />
 
         <div
-          className="flex min-h-[44vh] min-w-0 flex-1 flex-col border-t border-graphite lg:min-h-0 lg:border-l lg:border-t-0"
+          className="flex min-h-0 min-w-0 flex-1 flex-col border-t border-graphite lg:border-l lg:border-t-0"
           onPointerMove={handleVerticalPointerMove}
           onPointerUp={() => {
             verticalDragRef.current = false;

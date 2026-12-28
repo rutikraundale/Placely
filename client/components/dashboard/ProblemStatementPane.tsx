@@ -71,8 +71,8 @@ function getCompanyIcon(company: string) {
 function ContentSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-subheading font-semibold text-bright-gray">{title}</h2>
-      <div className="mt-3 text-body-sm leading-6 text-medium-gray">{children}</div>
+      <h2 className="text-lg leading-[1.4] font-semibold text-bright-gray">{title}</h2>
+      <div className="mt-3 text-base leading-6 text-medium-gray">{children}</div>
     </section>
   );
 }
@@ -97,12 +97,12 @@ export function ProblemStatementPane({ problem }: { problem: ProblemContent }) {
   const spaceComplexity = problem.expectedSpaceComplexity?.trim();
 
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden border-b border-graphite bg-surface lg:border-b-0 lg:border-r">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden border-b border-graphite bg-surface lg:border-b-0">
       <div className="z-[1] shrink-0 border-b border-graphite bg-surface px-5 py-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-heading-sm font-semibold tracking-[-0.02em] text-bright-gray">
+              <h1 className="text-[28px] leading-[1.25] font-semibold tracking-[-0.02em] text-bright-gray">
                 {problem.title?.trim() || "Untitled Problem"}
               </h1>
               <span className={`rounded-full border px-2 py-1 text-xs font-medium ${difficultyStyle}`}>
@@ -152,7 +152,7 @@ export function ProblemStatementPane({ problem }: { problem: ProblemContent }) {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-6">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5">
         <ContentSection title="Problem Statement">
           <p className="whitespace-pre-line">
             {problem.problemStatement?.trim() || problem.description?.trim() || "Problem statement unavailable."}
@@ -164,25 +164,25 @@ export function ProblemStatementPane({ problem }: { problem: ProblemContent }) {
             <div className="space-y-3">
               {examples.map((example, index) => (
                 <article key={`${example.input}-${index}`} className="min-w-0 rounded-cards border border-graphite bg-abyss p-4">
-                  <h3 className="mb-3 text-sm font-medium text-bright-gray">Example {index + 1}</h3>
+                  <h3 className="mb-3 text-base font-medium text-bright-gray">Example {index + 1}</h3>
                   {example.input?.trim() && (
                     <div>
-                      <p className="mb-1 text-xs font-medium text-muted-gray">Input</p>
-                      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-buttons border border-graphite bg-surface p-3 font-mono text-xs leading-5 text-medium-gray">
+                      <p className="mb-1 text-sm font-medium text-muted-gray">Input</p>
+                      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-buttons border border-graphite bg-surface p-3 font-mono text-sm leading-6 text-medium-gray">
                         {example.input}
                       </pre>
                     </div>
                   )}
                   {example.output?.trim() && (
                     <div className="mt-3">
-                      <p className="mb-1 text-xs font-medium text-muted-gray">Output</p>
-                      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-buttons border border-graphite bg-surface p-3 font-mono text-xs leading-5 text-medium-gray">
+                      <p className="mb-1 text-sm font-medium text-muted-gray">Output</p>
+                      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-buttons border border-graphite bg-surface p-3 font-mono text-sm leading-6 text-medium-gray">
                         {example.output}
                       </pre>
                     </div>
                   )}
                   {example.explanation?.trim() && (
-                    <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-gray">
+                    <p className="mt-3 whitespace-pre-line text-base leading-6 text-muted-gray">
                       <span className="font-medium text-medium-gray">Explanation: </span>
                       {example.explanation}
                     </p>

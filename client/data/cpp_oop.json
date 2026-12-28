@@ -1,0 +1,115 @@
+{
+  "subject": "Object Oriented Programming in C++",
+  "topics": [
+    {
+      "title": "Characteristics of OOP",
+      "subsections": [
+        {
+          "id": "characteristics-of-oop",
+          "title": "Characteristics of OOP",
+          "content": "Object-Oriented Programming is characterized by several fundamental concepts that make software more modular, reusable, and easier to maintain.\n\nObject-Oriented Programming\n\nClass\n\nA\nclass in C++\nis a user-defined data type that acts as a blueprint for creating objects. It defines the data members and member functions that describe the properties and behavior of the objects.\n\nA class is a user-defined data type.\nIt contains data members and member functions.\nMultiple objects can be created from a single class.\n\nExample:\nA Car represents a class (blueprint), while BMW, Mercedes, and Audi are objects (instances) created from that class.\n\nObject\n\nAn\nobject in C++\nis an instance of a class that represents a real-world entity. It is used to access the data members and member functions defined in the class.\n\nState:\nRepresents the current values of an object's data members.\nBehavior:\nRepresents the actions an object can perform through its member functions.\nIdentity:\nEvery object has a unique memory location that distinguishes it from other objects, even if they contain the same data.\n\nExample:\nDog is a class, while Tommy is an object (instance) of that class.\n\nConstructor\n\nA\nconstructor\nis a special member function of a class that is automatically called when an object is created. It is mainly used to initialize the object's data members and establish its initial state.\n\nA constructor has the same name as the class.\nIt does not have a return type, not even void.\nIt is automatically invoked whenever an object of the class is created.\nIt helps initialize object properties during object creation.\n\nExample:\nWhen creating a Car object, a constructor can automatically initialize data members such as brand, model, and color.\n\nTypes of Constructors\n\nC++ provides different types of constructors that are used to initialize objects in different ways.\n\nDefault Constructor:\nA constructor that takes no parameters and initializes an object with default values.\nParameterized Constructor:\nA constructor that accepts one or more parameters to initialize an object with user-defined values.\nCopy Constructor:\nA constructor that creates a new object by copying the state of an existing object of the same class.\nMove Constructor (C++11):\nA constructor that transfers the resources of a temporary object to a new object instead of copying them, improving performance."
+        }
+      ]
+    },
+    {
+      "title": "Destructor",
+      "subsections": [
+        {
+          "id": "destructor",
+          "title": "Destructor",
+          "content": "A\nDestructor\nis a special member function that is automatically invoked when an object is destroyed. It is primarily used to release resources such as dynamically allocated memory, open files, or network connections.\n\nDestructor name is the same as the class name, preceded by a tilde (~).\nA class can have only one destructor.\nIt does not accept parameters and has no return type.\nIt is automatically called when an object goes out of scope or is deleted.\n\nExample:\nWhen a File object is destroyed, its destructor can automatically close the file and release associated resources."
+        }
+      ]
+    },
+    {
+      "title": "Access Specifiers",
+      "subsections": [
+        {
+          "id": "access-specifiers",
+          "title": "Access Specifiers",
+          "content": "Access specifiers\ncontrol the visibility and accessibility of class members. They help implement encapsulation by restricting access to data and member functions.\n\npublic:\nMembers can be accessed from anywhere in the program.\nprivate:\nMembers can only be accessed within the same class.\nprotected:\nMembers can be accessed within the class and its derived classes.\n\nExample:\nA bank account stores its balance as a private member while allowing controlled access through public member functions such as deposit() and withdraw()."
+        }
+      ]
+    },
+    {
+      "title": "Data Hiding",
+      "subsections": [
+        {
+          "id": "data-hiding",
+          "title": "Data Hiding",
+          "content": "Data hiding is the practice of restricting direct access to an object's data and allowing it to be accessed only through controlled member functions. In C++, it is achieved using access specifiers such as private and protected.\n\nPrevents unauthorized access to class data.\nProtects the internal state of an object from accidental modification.\nProvides controlled access through public member functions (getters and setters).\n\nExample:\nA BankAccount class keeps its balance private. Users cannot modify it directly and must use functions such as deposit(), withdraw(), or getBalance()."
+        }
+      ]
+    },
+    {
+      "title": "Four Pillars of OOP in C++",
+      "subsections": [
+        {
+          "id": "four-pillars-of-oop-in-c",
+          "title": "Four Pillars of OOP in C++",
+          "content": "Object-Oriented Programming in C++ is built on four fundamental principles that help create modular, reusable, and maintainable software.\n\n1. Abstraction\n\nAbstraction\nis the process of hiding implementation details and exposing only the essential features of an object. It allows users to interact with an object without knowing how its functionality is implemented internally.\n\nHides implementation details:\nUsers access only the required functionality while the internal logic remains hidden.\nImproves maintainability:\nChanges to the implementation do not affect the code using the abstraction.\nEnhances flexibility:\nAchieved using abstract classes and pure virtual functions.\n\nExample:\nAn ATM or a coffee machine demonstrates abstraction, where users perform operations such as withdrawing cash or selecting a beverage without knowing the internal implementation.\n\nHow to Achieve Abstraction in C++\n\nAbstraction in C++ is achieved using abstract classes and pure virtual functions. An abstract class defines a common interface, while derived classes provide the implementation for the abstract functions.\n\nAbstract Class:\nA class containing at least one pure virtual function. Objects of an abstract class cannot be created.\nPure Virtual Function:\nA virtual function declared using = 0 that must be overridden by derived classes.\n\nExample:\nAn abstract class Shape can declare a pure virtual function draw(), while derived classes such as Circle and Rectangle provide their own implementations of draw(). This allows users to work with the common Shape interface without knowing the implementation details of each shape.\n\n2. Encapsulation\n\nEncapsulation\nis the process of combining data members and member functions into a single unit (class) while restricting direct access to the data. It helps protect data by allowing controlled access through member functions.\n\nData members are typically hidden using the private access specifier.\nPublic member functions (getters and setters) provide controlled access to the data.\nImproves data security, maintainability, and modularity.\n\nExample:\nA Bank Account hides its balance using the private access specifier. The balance can only be accessed or modified through public functions such as deposit(), withdraw(), and getBalance().\n\nEncapsulation in C++\n\n3. Inheritance\n\nInheritance\nis a fundamental OOP concept in C++ that allows a class to acquire the data members and member functions of another class. It establishes an \"is-a\" relationship between classes and promotes code reuse.\n\nThe class being inherited is called the base class, and the inheriting class is called the derived class.\nA derived class can access the members of the base class (subject to access specifiers) and can also define its own members.\nPromotes code reusability, extensibility, and hierarchical relationships.\n\nExample:\nDog, Cat, and Cow can be derived classes of the Animal base class because each one is an Animal.\n\nInheritance\n\nTypes of Inheritance\n\nC++ supports the following types of inheritance:\n\nSingle Inheritance:\nA derived class inherits from one base class.\nMultiple Inheritance:\nA derived class inherits from more than one base class.\nMultilevel Inheritance:\nA class is derived from another derived class, forming a chain of inheritance.\nHierarchical Inheritance:\nMultiple derived classes inherit from a single base class.\nHybrid Inheritance:\nA combination of two or more types of inheritance, such as multiple and multilevel inheritance.\n\n4. Polymorphism\n\nPolymorphism\nmeans \"many forms\", where the same interface can perform different actions depending on the object or context. In C++, it allows the same function or operator to exhibit different behavior in different situations.\n\nAllows the same interface to perform different actions.\nAchieved through function overloading, operator overloading (compile-time polymorphism), and function overriding using virtual functions (run-time polymorphism).\nImproves code flexibility, reusability, and extensibility.\n\nExample:\nDifferent animals demonstrate polymorphism, where the same speak() function produces different outputs such as Bark, Meow, and Moo depending on whether the object is of type Dog, Cat, or Cow.\n\nTypes of Polymorphism in C++\n\nPolymorphism in C++ is mainly classified into the following two types:\n\n1. Compile-time Polymorphism (Static Polymorphism)\n\nCompile-time polymorphism is resolved by the compiler during compilation. Compile-time polymorphism in C++ is achieved using:\n\nFunction Overloading:\nMultiple functions have the same name but different parameter lists.\nOperator Overloading:\nOperators are redefined to work with user-defined types.\n\n2. Run-time Polymorphism (Dynamic Polymorphism)\n\nRun-time polymorphism is resolved during program execution based on the actual type of the object. Run-time polymorphism in C++ is achieved using:\n\nFunction Overriding:\nA derived class provides its own implementation of a virtual function defined in the base class."
+        }
+      ]
+    },
+    {
+      "title": "Virtual Functions",
+      "subsections": [
+        {
+          "id": "virtual-functions",
+          "title": "Virtual Functions",
+          "content": "Runtime polymorphism in C++ is implemented using virtual functions. A\nvirtual function\nallows a derived class to override a function of the base class, and the appropriate function is selected during program execution.\n\nEnables runtime polymorphism through dynamic dispatch.\nAllows derived classes to provide their own implementation of base class functions.\nInvoked using base class pointers or references.\n\nExample:\nA base class Shape defines a virtual draw() function, while derived classes such as Circle and Rectangle provide their own implementations."
+        }
+      ]
+    },
+    {
+      "title": "Relationships Between Classes in C++",
+      "subsections": [
+        {
+          "id": "relationships-between-classes-in-c",
+          "title": "Relationships Between Classes in C++",
+          "content": "Classes in C++ can be related to one another in different ways to model real-world relationships. These relationships describe how objects interact and whether one object owns another.\n\nHelps represent real-world relationships between classes.\nDefines how objects of different classes interact with each other.\n\nAssociation\n\nAssociation\nis a relationship between two or more classes where their objects interact with each other while remaining independent. It represents a \"uses-a\" relationship between objects.\n\nRepresents a relationship between independent objects.\nDoes not imply ownership between objects.\nThe lifetime of one object does not depend on the other.\n\nExample:\nA Teacher teaches Students, but both can exist independently.\n\nTypes of Association\n\nAssociation in C++ is commonly classified into the following types.\n\nAggregation (Weak Association)\n\nAggregation\nrepresents a \"has-a\" relationship where one class contains or refers to another class, but both objects have independent lifetimes.\n\nRepresents a weak ownership relationship.\nParent and child objects can exist independently.\nDestroying the parent object does not destroy the child object.\n\nExample:\nA Company has Employees, but employees can continue to exist even if the company no longer exists.\n\nComposition (Strong Association)\n\nComposition\nis a stronger form of association in which one class owns another class. The lifetime of the child object depends on the parent object.\n\nRepresents a strong ownership relationship.\nParent and child objects have dependent lifetimes.\nDestroying the parent object also destroys the child object.\n\nExample:\nA House is composed of Rooms. If the house is destroyed, the rooms are also destroyed."
+        }
+      ]
+    },
+    {
+      "title": "Advantages of OOP in C++",
+      "subsections": [
+        {
+          "id": "advantages-of-oop-in-c",
+          "title": "Advantages of OOP in C++",
+          "content": "Object-Oriented Programming (OOP) offers several advantages over procedural programming by organizing programs around objects and classes.\n\nCode Reusability:\nInheritance and classes enable existing code to be reused, reducing duplication.\nBetter Organization:\nPrograms are divided into logical classes, making the code easier to understand and maintain.\nImproved Modularity:\nEach class represents a separate unit, simplifying development, testing, and debugging.\nSupports the DRY Principle:\nCommon functionality can be written once and reused across multiple classes.\nScalability:\nModular design makes it easier to extend and modify large applications.\nData Security:\nEncapsulation restricts direct access to data and allows controlled access through member functions."
+        }
+      ]
+    },
+    {
+      "title": "Limitations of OOP in C++",
+      "subsections": [
+        {
+          "id": "limitations-of-oop-in-c",
+          "title": "Limitations of OOP in C++",
+          "content": "Although OOP provides many benefits, it also has some limitations.\n\nSteeper Learning Curve:\nConcepts such as classes, inheritance, polymorphism, abstraction, and encapsulation may be difficult for beginners.\nHigher Design Complexity:\nDesigning effective class hierarchies and object relationships requires careful planning.\nAdditional Overhead:\nSmall programs may require extra classes and objects, making the code more complex than necessary.\nHigher Memory Usage:\nObjects and runtime features such as virtual functions can increase memory consumption.\nPerformance Overhead:\nFeatures like dynamic binding and virtual functions may introduce a small runtime overhead compared to procedural code."
+        }
+      ]
+    },
+    {
+      "title": "Introduction to OOP (Object Oriented Programming)",
+      "subsections": [
+        {
+          "id": "introduction-to-oop-object-oriented-programming",
+          "title": "Introduction to OOP (Object Oriented Programming)",
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Object Oriented Programming in C++",
+      "subsections": [
+        {
+          "id": "object-oriented-programming-in-c",
+          "title": "Object Oriented Programming in C++",
+          "content": ""
+        }
+      ]
+    }
+  ]
+}

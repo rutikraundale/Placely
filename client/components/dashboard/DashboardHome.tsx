@@ -2,21 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  BarElement,
-  CategoryScale,
-  Chart as ChartJS,
-  Legend,
-  LinearScale,
-  Tooltip,
-  type ChartOptions,
-} from "chart.js";
-import { Bar } from "react-chartjs-2";
-import { AlertCircle, ArrowRight, Code2, Flame, ListChecks, UserRound } from "lucide-react";
+import { AlertCircle, ArrowRight, Code2, Flame, UserRound } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError, apiRequest } from "@/lib/api/client";
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
+import { ProblemsOverview, type ProblemsOverviewProgress } from "./ProblemsOverview";
 
 type DashboardProblem = {
   _id: string;
@@ -28,54 +17,7 @@ type SolvedProblem = {
   status: string;
 };
 
-type DsaProgress = {
-  total: number;
-  solved: number;
-  byDifficulty: {
-    basic: { solved: number; remaining: number };
-    easy: { solved: number; remaining: number };
-    medium: { solved: number; remaining: number };
-    hard: { solved: number; remaining: number };
-  };
-};
-
-const difficultyLabels = ["Basic", "Easy", "Medium", "Hard"] as const;
-
-const chartOptions: ChartOptions<"bar"> = {
-  indexAxis: "y",
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: {
-      position: "bottom",
-      labels: {
-        color: "#bcbcbc",
-        usePointStyle: true,
-        pointStyle: "circle",
-        padding: 20,
-      },
-    },
-    tooltip: {
-      callbacks: {
-        label: (context) => ` ${context.dataset.label}: ${context.parsed.x}`,
-      },
-    },
-  },
-  scales: {
-    x: {
-      beginAtZero: true,
-      stacked: true,
-      ticks: { color: "#a3a3a3", precision: 0 },
-      grid: { color: "#3f3f3f" },
-      title: { display: true, text: "Questions", color: "#a3a3a3" },
-    },
-    y: {
-      stacked: true,
-      ticks: { color: "#eeeeee" },
-      grid: { display: false },
-    },
-  },
-};
+type DsaProgress = ProblemsOverviewProgress;
 
 export function DashboardHome() {
   const { user } = useAuth();
@@ -106,6 +48,11 @@ export function DashboardHome() {
             .filter((record) => record.status === "SOLVED")
             .map((record) => record.problemId),
         );
+        const attemptedIds = new Set(
+          solvedRecords
+            .filter((record) => record.status === "ATTEMPTED")
+            .map((record) => record.problemId),
+        );
         const difficultyCounts = {
           basic: { solved: 0, remaining: 0 },
           easy: { solved: 0, remaining: 0 },
@@ -113,10 +60,12 @@ export function DashboardHome() {
           hard: { solved: 0, remaining: 0 },
         };
         let solved = 0;
+        let attempted = 0;
 
         for (const problem of problems) {
           const isSolved = solvedIds.has(problem._id);
           if (isSolved) solved += 1;
+          else if (attemptedIds.has(problem._id)) attempted += 1;
 
           const difficulty = problem.difficulty?.toLowerCase();
           if (difficulty && difficulty in difficultyCounts) {
@@ -130,6 +79,7 @@ export function DashboardHome() {
           setProgress({
             total: problems.length,
             solved,
+            attempted,
             byDifficulty: difficultyCounts,
           });
         }
@@ -153,28 +103,6 @@ export function DashboardHome() {
   const solvedPercentage = progress && progress.total > 0
     ? (progress.solved / progress.total) * 100
     : 0;
-  const chartData = progress
-    ? {
-        labels: [...difficultyLabels],
-        datasets: [
-          {
-            label: "Solved",
-            data: difficultyLabels.map((label) => progress.byDifficulty[label.toLowerCase() as keyof DsaProgress["byDifficulty"]].solved),
-            backgroundColor: "#2dd4bf",
-            borderRadius: 4,
-            barThickness: 18,
-          },
-          {
-            label: "Remaining",
-            data: difficultyLabels.map((label) => progress.byDifficulty[label.toLowerCase() as keyof DsaProgress["byDifficulty"]].remaining),
-            backgroundColor: "#525252",
-            borderRadius: 4,
-            barThickness: 18,
-          },
-        ],
-      }
-    : null;
-
   return (
     <div className="space-y-6">
       <div>
@@ -194,12 +122,7 @@ export function DashboardHome() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat
-          icon={<ListChecks />}
-          label="Problems Solved"
-          value={progressLoading ? "..." : progress ? `${progress.solved} / ${progress.total}` : "—"}
-        />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Stat icon={<Flame />} label="Current Streak" value="0 days" />
         <Stat
           label="Overall DSA Progress"
@@ -216,7 +139,7 @@ export function DashboardHome() {
         <div className="mb-5">
           <p className="text-xs uppercase tracking-wide text-muted-gray">Your progress</p>
           <h2 id="dsa-distribution-title" className="mt-1 text-base font-semibold text-white">
-            DSA question distribution
+            Problems Overview
           </h2>
         </div>
         {progressLoading ? (
@@ -228,42 +151,8 @@ export function DashboardHome() {
             <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <p>{progressError}</p>
           </div>
-        ) : progress && chartData ? (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center">
-            <div className="rounded-buttons border border-graphite bg-abyss p-4">
-              <p className="text-xs uppercase tracking-wide text-muted-gray">Questions solved</p>
-              <p className="mt-2 text-3xl font-semibold tabular-nums text-white">
-                {progress.solved.toLocaleString()}
-                <span className="ml-1 text-base font-normal text-muted-gray">
-                  / {progress.total.toLocaleString()}
-                </span>
-              </p>
-              <p className="mt-2 text-sm text-medium-gray">
-                {progress.total - progress.solved} questions remaining
-              </p>
-              <div
-                role="progressbar"
-                aria-label="Overall DSA progress"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(solvedPercentage)}
-                className="mt-4 h-2 overflow-hidden rounded-full bg-graphite"
-              >
-                <div
-                  className="h-full rounded-full bg-teal-400 transition-[width]"
-                  style={{ width: `${solvedPercentage}%` }}
-                />
-              </div>
-            </div>
-            <div className="h-64 min-w-0">
-              <Bar
-                data={chartData}
-                options={chartOptions}
-                role="img"
-                aria-label="Solved and remaining DSA questions by difficulty"
-              />
-            </div>
-          </div>
+        ) : progress ? (
+          <ProblemsOverview progress={progress} />
         ) : (
           <p className="text-sm text-muted-gray">No DSA questions are available yet.</p>
         )}

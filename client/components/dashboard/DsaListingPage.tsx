@@ -2,22 +2,11 @@
 
 import Link from "next/link";
 import { ArrowLeft, Check, ChevronDown, Star } from "lucide-react";
-import {
-  BarElement,
-  CategoryScale,
-  Chart as ChartJS,
-  Legend,
-  LinearScale,
-  Tooltip,
-  type ChartOptions,
-} from "chart.js";
-import { Bar } from "react-chartjs-2";
 import { dsaTopics } from "@/data/dsaData";
+import { ProblemsOverview, type ProblemsOverviewProgress } from "@/components/dashboard/ProblemsOverview";
 import { TopicAccordion } from "@/components/dashboard/TopicAccordion";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, apiRequest } from "@/lib/api/client";
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 type ListingProblem = {
   _id: string;
@@ -29,43 +18,6 @@ type ListingProblem = {
 };
 
 const revisionStorageKey = "placely:dsa:practice:revision:v1";
-const difficultyLabels = ["Basic", "Easy", "Medium", "Hard"] as const;
-
-const distributionChartOptions: ChartOptions<"bar"> = {
-  indexAxis: "y",
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: {
-      position: "bottom",
-      labels: {
-        color: "#bcbcbc",
-        usePointStyle: true,
-        pointStyle: "circle",
-        padding: 14,
-        boxWidth: 8,
-      },
-    },
-    tooltip: {
-      callbacks: {
-        label: (context) => ` ${context.dataset.label}: ${context.formattedValue}`,
-      },
-    },
-  },
-  scales: {
-    x: {
-      beginAtZero: true,
-      stacked: true,
-      ticks: { color: "#a3a3a3", precision: 0 },
-      grid: { color: "#3f3f3f" },
-    },
-    y: {
-      stacked: true,
-      ticks: { color: "#eeeeee" },
-      grid: { display: false },
-    },
-  },
-};
 
 const topicOrder = [
   { title: "Basic", keys: ["BASIC", "BASICS", "FUNDAMENTALS", "INTRODUCTION", "VARIABLES", "DATA_TYPES", "INPUT_OUTPUT", "OPERATORS", "CONDITIONALS", "LOOPS", "FUNCTIONS", "TIME_SPACE_COMPLEXITY"] },
@@ -245,62 +197,36 @@ export function DsaListingPage({ mode }: { mode: "learn" | "practice" }) {
     });
   };
 
-  const difficultyTotals = useMemo(() => {
-    return problems.reduce(
-      (totals, problem) => {
-        const difficulty = problem.difficulty?.trim().toLowerCase();
-        if (difficulty === "basic") totals.basic += 1;
-        else if (difficulty === "easy") totals.easy += 1;
-        else if (difficulty === "medium") totals.medium += 1;
-        else if (difficulty === "hard") totals.hard += 1;
-        return totals;
-      },
-      { basic: 0, easy: 0, medium: 0, hard: 0 },
-    );
-  }, [problems]);
+  const overviewProgress = useMemo<ProblemsOverviewProgress>(() => {
+    const byDifficulty = {
+      basic: { solved: 0, remaining: 0 },
+      easy: { solved: 0, remaining: 0 },
+      medium: { solved: 0, remaining: 0 },
+      hard: { solved: 0, remaining: 0 },
+    };
+    let solved = 0;
+    let attempted = 0;
 
-  const difficultySolved = useMemo(() => {
-    return problems.reduce(
-      (totals, problem) => {
-        if (!solvedProblemIds.has(problem._id)) return totals;
-        const difficulty = problem.difficulty?.trim().toLowerCase();
-        if (difficulty === "basic") totals.basic += 1;
-        else if (difficulty === "easy") totals.easy += 1;
-        else if (difficulty === "medium") totals.medium += 1;
-        else if (difficulty === "hard") totals.hard += 1;
-        return totals;
-      },
-      { basic: 0, easy: 0, medium: 0, hard: 0 },
-    );
-  }, [problems, solvedProblemIds]);
+    for (const problem of problems) {
+      const isSolved = solvedProblemIds.has(problem._id);
+      if (isSolved) solved += 1;
+      else if (attemptedProblemIds.has(problem._id)) attempted += 1;
 
-  const solvedCount = problems.filter(({ _id }) => solvedProblemIds.has(_id)).length;
-  const totalCount = problems.length;
-  const solvedPercentage = totalCount > 0
-    ? Math.min(100, (solvedCount / totalCount) * 100)
-    : 0;
-  const distributionChartData = {
-    labels: [...difficultyLabels],
-    datasets: [
-      {
-        label: "Solved",
-        data: difficultyLabels.map((label) => difficultySolved[label.toLowerCase() as keyof typeof difficultySolved]),
-        backgroundColor: "#2dd4bf",
-        borderRadius: 4,
-        barThickness: 13,
-      },
-      {
-        label: "Remaining",
-        data: difficultyLabels.map((label) => {
-          const key = label.toLowerCase() as keyof typeof difficultyTotals;
-          return Math.max(0, difficultyTotals[key] - difficultySolved[key]);
-        }),
-        backgroundColor: "#525252",
-        borderRadius: 4,
-        barThickness: 13,
-      },
-    ],
-  };
+      const difficulty = problem.difficulty?.trim().toLowerCase();
+      if (
+        difficulty === "basic" ||
+        difficulty === "easy" ||
+        difficulty === "medium" ||
+        difficulty === "hard"
+      ) {
+        const counts = byDifficulty[difficulty];
+        if (isSolved) counts.solved += 1;
+        else counts.remaining += 1;
+      }
+    }
+
+    return { total: problems.length, solved, attempted, byDifficulty };
+  }, [problems, solvedProblemIds, attemptedProblemIds]);
 
   return (
     <div className="space-y-6">
@@ -322,48 +248,10 @@ export function DsaListingPage({ mode }: { mode: "learn" | "practice" }) {
       {!learn && (
         <section aria-label="DSA progress">
           {loading ? (
-            <div className="h-36 animate-pulse rounded-cards border border-graphite bg-surface" />
-          ) : !error && problems.length > 0 ? (
-            <div className="grid gap-4 rounded-cards border border-graphite bg-surface p-4 shadow-subtle sm:grid-cols-[minmax(180px,0.8fr)_minmax(0,1.4fr)] sm:items-center sm:gap-6 sm:px-5">
-              <div className="flex items-center gap-4">
-                <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-teal-400/20 bg-teal-400/10">
-                  <Check aria-hidden="true" className="size-7 text-teal-400" strokeWidth={2.5} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-gray">Questions solved</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums text-bright-gray">
-                    {solvedCount.toLocaleString()}
-                    <span className="ml-1 text-sm font-normal text-muted-gray">/ {totalCount.toLocaleString()}</span>
-                  </p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <div
-                      role="progressbar"
-                      aria-label="Overall DSA progress"
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(solvedPercentage)}
-                      className="h-1.5 w-24 overflow-hidden rounded-full bg-graphite"
-                    >
-                      <div
-                        className="h-full rounded-full bg-teal-400 transition-[width]"
-                        style={{ width: `${solvedPercentage}%` }}
-                      />
-                    </div>
-                    <span className="text-xs tabular-nums text-medium-gray">{Math.round(solvedPercentage)}%</span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-gray">
-                    {attemptedProblemIds.size} attempted
-                  </p>
-                </div>
-              </div>
-              <div className="h-32 min-w-0 sm:h-36">
-                <Bar
-                  data={distributionChartData}
-                  options={distributionChartOptions}
-                  role="img"
-                  aria-label="Solved and remaining DSA questions by difficulty"
-                />
-              </div>
+            <div className="h-64 animate-pulse rounded-cards border border-graphite bg-surface" />
+          ) : !error ? (
+            <div className="rounded-cards border border-graphite bg-surface p-3 shadow-subtle sm:p-4">
+              <ProblemsOverview progress={overviewProgress} />
             </div>
           ) : null}
         </section>

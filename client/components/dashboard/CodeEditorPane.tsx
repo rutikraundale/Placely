@@ -25,7 +25,7 @@ export function CodeEditorPane({
   isRunning: boolean;
   isSubmitting: boolean;
 }) {
-  const [language, setLanguage] = useState<EditorLanguage>("JavaScript");
+  const [language, setLanguage] = useState<EditorLanguage>("C++");
   const initialCode = {
     Java: starterCode?.java ?? problemBoilerplate.Java,
     "C++": starterCode?.cpp ?? problemBoilerplate["C++"],
@@ -39,7 +39,8 @@ export function CodeEditorPane({
   const code = codeByLanguage[language];
   const editorOptions = useMemo(() => ({
     minimap: { enabled: false },
-    fontSize: 14,
+    fontSize: 16,
+    lineHeight: 24,
     lineNumbers: "on" as const,
     padding: { top: 16 },
     scrollBeyondLastLine: false,
@@ -92,8 +93,8 @@ export function CodeEditorPane({
         isRunning={isRunning}
         isSubmitting={isSubmitting}
       />
-      <div className="min-h-[240px] min-w-0 flex-1">
-        <Suspense fallback={<div className="h-full min-h-[360px] animate-pulse bg-abyss p-5 font-mono text-sm text-muted-gray">Loading editor...</div>}>
+      <div className="min-h-0 min-w-0 flex-1">
+        <Suspense fallback={<div className="h-full min-h-0 animate-pulse bg-abyss p-5 font-mono text-sm text-muted-gray">Loading editor...</div>}>
           <MonacoEditor
             height="100%"
             language={monacoLanguageByEditorLanguage[language]}

@@ -90,7 +90,7 @@ export function SubmissionHistoryPanel({
   const submissions = loadResult?.key === requestKey ? loadResult.submissions ?? [] : [];
 
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden border-b border-graphite bg-surface lg:border-b-0 lg:border-r">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden border-b border-graphite bg-surface lg:border-b-0">
       <header className="shrink-0 border-b border-graphite px-5 py-4">
         <h2 className="text-sm font-semibold text-bright-gray">Your Submissions</h2>
         <p className="mt-1 text-xs text-muted-gray">
